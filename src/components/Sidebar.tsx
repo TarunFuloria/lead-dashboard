@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Layers, Filter, Search, Globe, Link as LinkIcon, MessageSquare, FolderGit2, Users } from 'lucide-react';
+import { Filter, Search, Globe, Link as LinkIcon, MessageSquare, FolderGit2, Users } from 'lucide-react';
 
 interface SidebarProps {
   sites: string[];
@@ -36,9 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="space-y-6">
         {/* Brand / Header */}
         <div className="flex items-center gap-3 px-2 pt-2">
-          <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center font-bold">
-            <Layers className="w-4 h-4" />
-          </div>
+          <img src="/logo.png" alt="Logo" className="w-8 h-8 rounded-lg object-contain" />
           <div>
             <h2 className="text-sm font-bold text-white tracking-wide uppercase">Lead Collector</h2>
             <p className="text-[11px] text-slate-400">Multi-project Admin</p>

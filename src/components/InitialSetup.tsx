@@ -103,9 +103,7 @@ export const InitialSetup: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 text-white shadow-lg mb-6">
-          <Shield className="w-8 h-8" />
-        </div>
+        <img src="/logo.png" alt="Logo" className="w-16 h-16 rounded-2xl shadow-lg mb-6 object-contain mx-auto" />
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
           Initial Setup
         </h1>
