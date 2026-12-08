@@ -25,7 +25,7 @@ export const WowosScoreLogsTable = ({ logs, isLoading }: { logs: any[], isLoadin
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
       <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-white">
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
           <input
             type="text"

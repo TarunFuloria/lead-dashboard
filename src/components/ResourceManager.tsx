@@ -129,7 +129,7 @@ export const ResourceManager = () => {
       {/* Add/Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-xl w-full overflow-hidden">
             <div className="p-5 border-b border-slate-200">
               <h3 className="text-lg font-bold text-slate-900">{editingId ? 'Edit Resource' : 'Add New Resource'}</h3>
             </div>

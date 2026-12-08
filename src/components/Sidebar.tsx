@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Filter, Search, Globe, Link as LinkIcon, MessageSquare, FolderGit2, Users } from 'lucide-react';
+import { Filter, Search, Globe, Link as LinkIcon, MessageSquare, FolderGit2, Users, Book, BarChart, LayoutGrid, FileText, Star, UserCircle, Trophy } from 'lucide-react';
 
 interface SidebarProps {
   sites: string[];
@@ -30,6 +30,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const filteredSites = sites.filter((s) =>
     s.toLowerCase().includes(siteSearch.toLowerCase())
   );
+
+  // Icon mapping for projects
+  const getSiteIcon = (siteName: string) => {
+    const iconProps = { className: 'w-4 h-4' };
+    switch (siteName) {
+      case '101 Business Prompts':
+        return <MessageSquare {...iconProps} />;
+      case '80-20 Book':
+        return <Book {...iconProps} />;
+      case 'Avatar App':
+        return <UserCircle {...iconProps} />;
+      case 'BO Score':
+        return <BarChart {...iconProps} />;
+      case 'Resource Allocator':
+        return <LayoutGrid {...iconProps} />;
+      case 'Sachin Talwar Page':
+        return <FileText {...iconProps} />;
+      case 'WOWOS Score':
+        return <Trophy {...iconProps} />;
+      default:
+        return <Globe {...iconProps} />;
+    }
+  };
 
   const sidebarContent = (
     <div className="h-full flex flex-col justify-between p-4 bg-slate-900 text-slate-200">
@@ -203,11 +226,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                        isSelected ? 'bg-white' : 'bg-slate-400'
-                      }`}
-                    />
+                    {getSiteIcon(site)}
                     <span className="truncate">{site}</span>
                   </div>
                   <span
@@ -234,16 +253,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Footer Info */}
       <div className="p-3 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs">
-        <div className="flex items-center justify-between text-slate-300 font-medium mb-1">
+        <div className="flex items-center justify-between text-slate-300 font-medium">
           <span className="text-[11px] text-slate-400 uppercase tracking-wider">Status</span>
           <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-semibold">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             Connected
           </span>
         </div>
-        <p className="text-[11px] text-slate-400 truncate">
-          Port 3007 Active
-        </p>
       </div>
     </div>
   );
