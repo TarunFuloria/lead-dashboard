@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { Request, Response, NextFunction } from 'express';
 
 // Store for login attempts by IP
@@ -30,10 +30,8 @@ export const loginRateLimiter = rateLimit({
       message: 'Too many login attempts. Please try again after 15 minutes.',
     });
   },
-  // Custom key generator to use IP address
-  keyGenerator: (req: Request) => {
-    return req.ip || 'unknown';
-  },
+  // Use the built-in IP key generator that properly handles IPv6
+  keyGenerator: ipKeyGenerator,
 });
 
 // Rate limiter for general API endpoints
@@ -46,6 +44,7 @@ export const apiRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
 });
 
 // Rate limiter for user management operations (create/delete)
@@ -58,6 +57,7 @@ export const userManagementRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
 });
 
 // Middleware to track and block suspicious login patterns
