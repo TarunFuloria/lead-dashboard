@@ -18,13 +18,14 @@ import { WowosScoreLogsTable } from './components/WowosScoreLogsTable.tsx';
 import { SachinTalwarLogsTable } from './components/SachinTalwarLogsTable.tsx';
 import { AvatarAppView } from './components/AvatarAppView.tsx';
 import ProjectsDirectoryPage from './components/ProjectsDirectoryPage.tsx';
+import { UserManagementPage } from './components/UserManagementPage.tsx';
 import { MatchedProjectUrl } from './components/MatchedProjectUrl.tsx';
 import { Project as DirectoryProject } from './types/projects.ts';
 import { findProjectForSite } from './utils/projectsHelpers.ts';
 
 function DashboardContent() {
   const { token, logout } = useAuth();
-  const [activeView, setActiveView] = useState<'leads' | 'prompts' | 'resources' | 'projects'>('leads');
+  const [activeView, setActiveView] = useState<'leads' | 'prompts' | 'resources' | 'projects' | 'users'>('leads');
   const [selectedSite, setSelectedSite] = useState<string | null>(null);
 
   const [allLeads, setAllLeads] = useState<LeadData[]>([]);
@@ -348,7 +349,9 @@ function DashboardContent() {
                 ? 'Resource Manager'
                 : activeView === 'projects'
                   ? 'Projects Directory'
-                  : selectedSite
+                  : activeView === 'users'
+                    ? 'User Management'
+                    : selectedSite
           }
           displayedLeads={
             activeView === 'leads' && selectedSite
@@ -384,6 +387,8 @@ function DashboardContent() {
             <PromptManager />
           ) : activeView === 'resources' ? (
             <ResourceManager />
+          ) : activeView === 'users' ? (
+            <UserManagementPage />
           ) : selectedSite === 'Avatar App' ? (
             <div className="flex flex-col gap-3">
               {matchedDirectoryProject && (

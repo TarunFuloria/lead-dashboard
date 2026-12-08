@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Layers, Filter, Search, Globe, Link as LinkIcon, MessageSquare, FolderGit2 } from 'lucide-react';
+import { Layers, Filter, Search, Globe, Link as LinkIcon, MessageSquare, FolderGit2, Users } from 'lucide-react';
 
 interface SidebarProps {
   sites: string[];
@@ -7,8 +7,8 @@ interface SidebarProps {
   onSelectSite: (site: string | null) => void;
   siteCounts: Record<string, number>;
   totalCount: number;
-  activeView: 'leads' | 'prompts' | 'resources' | 'projects';
-  onSetActiveView: (view: 'leads' | 'prompts' | 'resources' | 'projects') => void;
+  activeView: 'leads' | 'prompts' | 'resources' | 'projects' | 'users';
+  onSetActiveView: (view: 'leads' | 'prompts' | 'resources' | 'projects' | 'users') => void;
   onOpenIngestTester: () => void;
   isMobileOpen: boolean;
   onCloseMobile: () => void;
@@ -86,6 +86,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="flex items-center gap-2.5 truncate">
               <FolderGit2 className={`w-4 h-4 ${activeView === 'projects' ? 'text-white' : 'text-slate-400'}`} />
               <span className="truncate">Projects Directory</span>
+            </div>
+          </button>
+
+          {/* User Management Button */}
+          <button
+            type="button"
+            onClick={() => {
+              onSetActiveView('users');
+              onCloseMobile();
+            }}
+            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
+              activeView === 'users'
+                ? 'bg-indigo-600 text-white shadow-sm font-semibold'
+                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <Users className={`w-4 h-4 ${activeView === 'users' ? 'text-white' : 'text-slate-400'}`} />
+              <span className="truncate">User Management</span>
             </div>
           </button>
 

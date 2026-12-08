@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
-import { Lock, User, Eye, EyeOff, ShieldCheck, Database, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
+import { Lock, User, Eye, EyeOff, ShieldCheck, Database, ArrowRight, AlertCircle, Sparkles, Loader2 } from 'lucide-react';
+import { InitialSetup } from './InitialSetup.tsx';
 
 export const Login: React.FC = () => {
   const { login } = useAuth();
@@ -9,6 +10,27 @@ export const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState<boolean | null>(null);
+  const [isCheckingSetup, setIsCheckingSetup] = useState(true);
+
+  useEffect(() => {
+    const checkSetup = async () => {
+      try {
+        const response = await fetch('/api/setup/check');
+        const data = await response.json();
+        if (data.success) {
+          setNeedsSetup(data.needsSetup);
+        }
+      } catch (err) {
+        console.error('Failed to check setup status:', err);
+        setNeedsSetup(false);
+      } finally {
+        setIsCheckingSetup(false);
+      }
+    };
+
+    checkSetup();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,6 +55,23 @@ export const Login: React.FC = () => {
     setPassword(pass);
     setErrorMessage(null);
   };
+
+  // Show loading while checking setup status
+  if (isCheckingSetup) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-indigo-600 mx-auto mb-4" />
+          <p className="text-sm text-slate-600">Checking setup status...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show initial setup if no users exist
+  if (needsSetup) {
+    return <InitialSetup />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">

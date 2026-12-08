@@ -1,0 +1,106 @@
+import rateLimit from 'express-rate-limit';
+import { Request, Response, NextFunction } from 'express';
+
+// Store for login attempts by IP
+const loginAttempts = new Map<string, { count: number; resetTime: number }>();
+
+// Clean up expired entries every 5 minutes
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, data] of loginAttempts.entries()) {
+    if (now > data.resetTime) {
+      loginAttempts.delete(ip);
+    }
+  }
+}, 5 * 60 * 1000);
+
+// Rate limiter for login endpoint - stricter limits
+export const loginRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // 5 attempts per 15 minutes
+  message: {
+    success: false,
+    message: 'Too many login attempts. Please try again after 15 minutes.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req: Request, res: Response) => {
+    res.status(429).json({
+      success: false,
+      message: 'Too many login attempts. Please try again after 15 minutes.',
+    });
+  },
+  // Custom key generator to use IP address
+  keyGenerator: (req: Request) => {
+    return req.ip || 'unknown';
+  },
+});
+
+// Rate limiter for general API endpoints
+export const apiRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // 100 requests per 15 minutes
+  message: {
+    success: false,
+    message: 'Too many requests. Please slow down.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Rate limiter for user management operations (create/delete)
+export const userManagementRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 10, // 10 user management operations per hour
+  message: {
+    success: false,
+    message: 'Too many user management operations. Please try again later.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Middleware to track and block suspicious login patterns
+export const loginAttemptTracker = (req: Request, res: Response, next: NextFunction) => {
+  const ip = req.ip || 'unknown';
+  const now = Date.now();
+
+  if (loginAttempts.has(ip)) {
+    const attempt = loginAttempts.get(ip)!;
+    
+    // Reset if window expired
+    if (now > attempt.resetTime) {
+      loginAttempts.set(ip, { count: 1, resetTime: now + 15 * 60 * 1000 });
+    } else {
+      // Increment count
+      attempt.count++;
+      
+      // Block if exceeded limit
+      if (attempt.count > 5) {
+        const remainingTime = Math.ceil((attempt.resetTime - now) / 1000 / 60);
+        return res.status(429).json({
+          success: false,
+          message: `Account locked due to too many failed attempts. Try again in ${remainingTime} minutes.`,
+        });
+      }
+    }
+  } else {
+    loginAttempts.set(ip, { count: 1, resetTime: now + 15 * 60 * 1000 });
+  }
+
+  next();
+};
+
+// Function to reset login attempts for a specific IP (useful after successful login)
+export const resetLoginAttempts = (ip: string) => {
+  loginAttempts.delete(ip);
+};
+
+// Function to get remaining attempts for an IP
+export const getRemainingAttempts = (ip: string): number => {
+  const attempt = loginAttempts.get(ip);
+  if (!attempt) return 5;
+  const now = Date.now();
+  if (now > attempt.resetTime) return 5;
+  return Math.max(0, 5 - attempt.count);
+};

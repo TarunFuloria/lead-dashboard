@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { db } from '../db.ts';
 import { AuthRequest, JWT_SECRET } from '../middleware/auth.ts';
+import { resetLoginAttempts } from '../middleware/rateLimiter.ts';
 
 /**
  * Controller for Admin Authentication: Login
@@ -26,6 +27,8 @@ export async function login(req: AuthRequest, res: Response): Promise<void> {
     });
 
     if (!user) {
+      const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+      console.log(`[AUTH] Failed login attempt - user not found: ${username} from IP: ${clientIp}`);
       res.status(401).json({
         success: false,
         message: 'Invalid username or password',
@@ -36,6 +39,8 @@ export async function login(req: AuthRequest, res: Response): Promise<void> {
     // Compare hashed password
     const isMatch = await bcrypt.compare(String(password), user.passwordHash);
     if (!isMatch) {
+      const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+      console.log(`[AUTH] Failed login attempt - invalid password for user: ${username} from IP: ${clientIp}`);
       res.status(401).json({
         success: false,
         message: 'Invalid username or password',
@@ -50,6 +55,13 @@ export async function login(req: AuthRequest, res: Response): Promise<void> {
     };
 
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '24h' });
+
+    // Reset login attempts on successful login
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    resetLoginAttempts(clientIp);
+
+    // Log successful login
+    console.log(`[AUTH] Successful login for user: ${user.username} from IP: ${clientIp}`);
 
     res.json({
       success: true,

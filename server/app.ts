@@ -5,6 +5,8 @@ import dataRoutes from './routes/dataRoutes.ts';
 import { isPrismaConnected } from './db.ts';
 import promptRoutes from './routes/promptRoutes.ts';
 import { projectDirectoryProjectRoutes, projectDirectoryTypeRoutes } from './routes/projectDirectoryRoutes.ts';
+import userManagementRoutes from './routes/userManagementRoutes.ts';
+import setupRoutes from './routes/setupRoutes.ts';
 
 export function createApp(): Express {
   const app = express();
@@ -76,6 +78,12 @@ export function createApp(): Express {
   // Projects Directory (ported from ProjectsList MERN app) — original paths preserved
   app.use('/api/projects', projectDirectoryProjectRoutes);
   app.use('/api/types', projectDirectoryTypeRoutes);
+
+  // User Management routes
+  app.use('/api/users', userManagementRoutes);
+
+  // Setup routes (public - check if initial setup needed)
+  app.use('/api/setup', setupRoutes);
 
   // Global Error Handler
   app.use((err: any, req: Request, res: Response, next: NextFunction) => {

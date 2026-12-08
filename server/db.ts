@@ -234,11 +234,17 @@ export const db = {
       if (where.id) return AdminUser.findById(where.id);
       return null;
     },
+    findMany: async () => {
+      return AdminUser.find({}).sort({ createdAt: -1 });
+    },
     update: async ({ where, data }: { where: { id: string }; data: { passwordHash: string } }) => {
       return AdminUser.findByIdAndUpdate(where.id, data, { new: true });
     },
     create: async ({ data }: { data: { username: string; passwordHash: string } }) => {
       return AdminUser.create(data);
+    },
+    delete: async ({ where }: { where: { id: string } }) => {
+      return AdminUser.findByIdAndDelete(where.id);
     },
   },
 
@@ -710,13 +716,5 @@ export const db = {
   }
 };
 
-// Only run the admin seeder if we are actually running the server (not building)
-if (!isBuilding) {
-  AdminUser.countDocuments().then(async (count) => {
-    if (count === 0) {
-      const passwordHash = await bcrypt.hash('admin123', 10);
-      await AdminUser.create({ username: 'admin', passwordHash });
-      console.log('[DB] Seeded default admin user.');
-    }
-  }).catch(err => console.error('[DB] Seeding error:', err));
-}
+// Note: Automatic admin seeder removed - initial setup is now handled through UI
+// Users will see an Initial Setup page on first visit if no admin users exist
