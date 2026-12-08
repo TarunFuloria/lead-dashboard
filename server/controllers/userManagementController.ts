@@ -21,7 +21,7 @@ const validatePassword = (password: string): { valid: boolean; errors: string[] 
   };
 };
 
-// Username validation
+// Username validation - simplified to just length requirement
 const validateUsername = (username: string): { valid: boolean; error?: string } => {
   if (!username || username.trim().length === 0) {
     return { valid: false, error: 'Username is required' };
@@ -33,10 +33,6 @@ const validateUsername = (username: string): { valid: boolean; error?: string } 
   
   if (username.length > 50) {
     return { valid: false, error: 'Username must not exceed 50 characters' };
-  }
-  
-  if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
-    return { valid: false, error: 'Username can only contain letters, numbers, underscores, and hyphens' };
   }
   
   return { valid: true };
