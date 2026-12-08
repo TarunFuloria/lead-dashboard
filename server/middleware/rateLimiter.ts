@@ -1,6 +1,11 @@
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { Request, Response, NextFunction } from 'express';
 
+// keyGenerator receives (req, res); ipKeyGenerator expects the IP string.
+// Passing ipKeyGenerator directly keyed every request by the req object,
+// putting all clients into one shared bucket.
+const clientIpKey = (req: Request): string => ipKeyGenerator(req.ip ?? 'unknown');
+
 // Store for login attempts by IP
 const loginAttempts = new Map<string, { count: number; resetTime: number }>();
 
@@ -12,7 +17,7 @@ setInterval(() => {
       loginAttempts.delete(ip);
     }
   }
-}, 5 * 60 * 1000);
+}, 5 * 60 * 1000).unref(); // don't keep the process alive just for cleanup
 
 // Rate limiter for login endpoint - stricter limits
 export const loginRateLimiter = rateLimit({
@@ -30,8 +35,8 @@ export const loginRateLimiter = rateLimit({
       message: 'Too many login attempts. Please try again after 15 minutes.',
     });
   },
-  // Use the built-in IP key generator that properly handles IPv6
-  keyGenerator: ipKeyGenerator,
+  // Key by client IP (IPv6 grouped by /56 subnet)
+  keyGenerator: clientIpKey,
 });
 
 // Rate limiter for general API endpoints
@@ -44,7 +49,7 @@ export const apiRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: ipKeyGenerator,
+  keyGenerator: clientIpKey,
 });
 
 // Rate limiter for user management operations (create/delete)
@@ -57,7 +62,7 @@ export const userManagementRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: ipKeyGenerator,
+  keyGenerator: clientIpKey,
 });
 
 // Middleware to track and block suspicious login patterns

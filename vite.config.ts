@@ -3,12 +3,15 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig, Plugin} from 'vite';
-import { createApp } from './server/app.ts';
 
 function expressApiPlugin(): Plugin {
   return {
     name: 'vite-plugin-express-api',
-    configureServer(server) {
+    async configureServer(server) {
+      // Load the API only for the dev server. A top-level import would also
+      // run during `vite build`, and the server's timers/DB handles would keep
+      // the build process from exiting.
+      const { createApp } = await import('./server/app.ts');
       const app = createApp();
       server.middlewares.use((req, res, next) => {
         if (
@@ -108,7 +111,6 @@ export default defineConfig(() => {
           manualChunks: {
             'react-vendor': ['react', 'react-dom'],
             'lucide-vendor': ['lucide-react'],
-            'motion-vendor': ['motion'],
           },
         },
       },
