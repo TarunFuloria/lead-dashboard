@@ -3,38 +3,16 @@ import bcrypt from 'bcryptjs';
 import { db } from '../db.ts';
 import { AuthRequest } from '../middleware/auth.ts';
 
-// Password policy validation
+// Password policy validation - simplified to just length requirement
 const validatePassword = (password: string): { valid: boolean; errors: string[] } => {
   const errors: string[] = [];
   
-  if (password.length < 8) {
-    errors.push('Password must be at least 8 characters long');
+  if (password.length < 6) {
+    errors.push('Password must be at least 6 characters long');
   }
   
   if (password.length > 128) {
     errors.push('Password must not exceed 128 characters');
-  }
-  
-  if (!/[a-z]/.test(password)) {
-    errors.push('Password must contain at least one lowercase letter');
-  }
-  
-  if (!/[A-Z]/.test(password)) {
-    errors.push('Password must contain at least one uppercase letter');
-  }
-  
-  if (!/[0-9]/.test(password)) {
-    errors.push('Password must contain at least one number');
-  }
-  
-  if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-    errors.push('Password must contain at least one special character');
-  }
-  
-  // Check for common weak passwords
-  const commonPasswords = ['password', '123456', 'qwerty', 'admin', 'letmein', 'welcome'];
-  if (commonPasswords.some(common => password.toLowerCase().includes(common))) {
-    errors.push('Password contains common patterns and is too weak');
   }
   
   return {
@@ -315,13 +293,13 @@ export async function getPasswordPolicy(req: AuthRequest, res: Response): Promis
   res.json({
     success: true,
     policy: {
-      minLength: 8,
+      minLength: 6,
       maxLength: 128,
-      requireLowercase: true,
-      requireUppercase: true,
-      requireNumber: true,
-      requireSpecialChar: true,
-      description: 'Password must be 8-128 characters with at least one lowercase letter, one uppercase letter, one number, and one special character. Common patterns are not allowed.',
+      requireLowercase: false,
+      requireUppercase: false,
+      requireNumber: false,
+      requireSpecialChar: false,
+      description: 'Password must be 6-128 characters long.',
     },
   });
 }

@@ -89,18 +89,6 @@ export const UserManagementPage: React.FC = () => {
     if (pwd.length > passwordPolicy.maxLength) {
       errors.push(`Password must not exceed ${passwordPolicy.maxLength} characters`);
     }
-    if (passwordPolicy.requireLowercase && !/[a-z]/.test(pwd)) {
-      errors.push('Must contain at least one lowercase letter');
-    }
-    if (passwordPolicy.requireUppercase && !/[A-Z]/.test(pwd)) {
-      errors.push('Must contain at least one uppercase letter');
-    }
-    if (passwordPolicy.requireNumber && !/[0-9]/.test(pwd)) {
-      errors.push('Must contain at least one number');
-    }
-    if (passwordPolicy.requireSpecialChar && !/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) {
-      errors.push('Must contain at least one special character');
-    }
     
     return { valid: errors.length === 0, errors };
   };

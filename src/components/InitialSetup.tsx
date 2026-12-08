@@ -32,18 +32,6 @@ export const InitialSetup: React.FC = () => {
     if (pwd.length > passwordPolicy.maxLength) {
       errors.push(`Maximum ${passwordPolicy.maxLength} characters`);
     }
-    if (passwordPolicy.requireLowercase && !/[a-z]/.test(pwd)) {
-      errors.push('Lowercase letter');
-    }
-    if (passwordPolicy.requireUppercase && !/[A-Z]/.test(pwd)) {
-      errors.push('Uppercase letter');
-    }
-    if (passwordPolicy.requireNumber && !/[0-9]/.test(pwd)) {
-      errors.push('Number');
-    }
-    if (passwordPolicy.requireSpecialChar && !/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) {
-      errors.push('Special character');
-    }
     
     return { valid: errors.length === 0, errors };
   };
